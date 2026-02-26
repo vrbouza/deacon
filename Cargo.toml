@@ -14,36 +14,40 @@ exclude = ["bench/*", "data/*"]
 [lib]
 name = "deacon"
 path = "src/lib.rs"
+crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-clap = { version = "4.5", features = ["derive"] }
 anyhow = "1.0"
 thiserror = "2.0"
-rayon = "1"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 bincode = { version = "2.0", features = ["serde"] }
 rapidhash = "4.1.0"
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+clap = { version = "4.5", features = ["derive"] }
+rayon = "1"
 parking_lot = "0.12"
 indicatif = "0.18"
 rand = "0.9"
-
+ensure_simd = "0.1.0"
 packed-seq = "4.2.0"
 simd-minimizers = "2.2.0"
-
 needletail = { version = "0.6", default-features = false }
 niffler = { version = "3", default-features = false }
 paraseq = { version = "0.4.3", default-features = false, features = ["anyhow", "niffler"] }
-
 liblzma = { version = "0.3", optional = true }
 flate2 = { version = "1.1", features = ["zlib-rs"], optional = true }
 zstd = { version = "0.13", optional = true }
 gzp = { version = "2.0", default-features = false, features = ["deflate_rust"], optional = true }
 minreq = { version = "2", features = ["https-rustls-probe"], optional = true }
-ensure_simd = "0.1.0"
 
-[lints.clippy]
-too_many_arguments = "allow"
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+js-sys = "0.3"
+wasm-bindgen = "0.2"
+console_error_panic_hook = "0.1.7"
+web-sys = { version = "0.3.77", features = ["console", "Window", "WorkerGlobalScope", "MessageEvent", "ErrorEvent"] }
+getrandom = { version = "0.2", features = ["js"] }
 
 [dev-dependencies]
 assert_cmd = "2.0"
@@ -51,6 +55,10 @@ predicates = "3.0"
 tempfile = "3.20"
 rstest = "0.26"
 nix = { version = "0.30", features = ["fs"] }
+wasm-bindgen-test = "0.3"
+
+[lints.clippy]
+too_many_arguments = "allow"
 
 [features]
 # Disable for faster builds.

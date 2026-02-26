@@ -1,7 +1,7 @@
-[build]
+[target.'cfg(all(target_arch = "x86_64", not(target_arch = "wasm32")))']
 rustflags = ["-C", "target-cpu=native"]
 
-[target.'cfg(all(target_arch="aarch64", target_os="macos"))']
+[target.'cfg(all(target_arch = "aarch64", target_os = "macos"))']
 # To work around the rustls/ring issue with native, we want to specify a target
 # Little practical differences from M1 to M4
 rustflags = ["-C", "target-cpu=apple-m1"]

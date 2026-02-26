@@ -1,12 +1,12 @@
 use crate::index::load_minimizers_cached;
-use crate::minimizers::{KmerHasher, decode_u64, decode_u128};
+use crate::minimizers::{decode_u128, decode_u64, KmerHasher};
 use crate::{FilterConfig, MinimizerSet};
 use anyhow::{Context, Result};
 use indicatif::{ProgressBar, ProgressDrawTarget, ProgressStyle};
-use packed_seq::{PackedNSeqVec, SeqVec, u32x8};
-use paraseq::Record;
+use packed_seq::{u32x8, PackedNSeqVec, SeqVec};
 use paraseq::fastx::Reader;
 use paraseq::parallel::{PairedParallelProcessor, ParallelProcessor, ParallelReader};
+use paraseq::Record;
 use parking_lot::Mutex;
 use rand::Rng;
 use serde::{Deserialize, Serialize};

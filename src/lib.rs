@@ -7,25 +7,42 @@
 //!
 #![doc = include_str!("../README.md")]
 
-// Re-export public functionality
+#[cfg(target_arch = "wasm32")]
+pub mod wasm;
+
+#[cfg(not(target_arch = "wasm32"))]
 pub mod filter;
+
+#[cfg(not(target_arch = "wasm32"))]
 pub mod index;
+
+#[cfg(not(target_arch = "wasm32"))]
 pub mod minimizers;
 
 // Re-export the important structures and functions for library users
-pub use filter::{FilterSummary, run as run_filter};
-#[cfg(feature = "fetch")]
-pub use index::fetch as index_fetch;
-pub use index::{
-    INDEX_FORMAT_VERSION, IndexHeader, build as index_build, diff as index_diff,
-    dump as index_dump, dump_minimizers, info as index_info, intersect as index_intersect,
-    load_minimizers, union as index_union,
-};
-pub use minimizers::{DEFAULT_KMER_LENGTH, DEFAULT_WINDOW_SIZE, decode_u64, decode_u128};
+#[cfg(not(target_arch = "wasm32"))]
+pub use filter::{run as run_filter, FilterSummary};
 
+#[cfg(all(not(target_arch = "wasm32"), feature = "fetch"))]
+pub use index::fetch as index_fetch;
+
+#[cfg(not(target_arch = "wasm32"))]
+pub use index::{
+    build as index_build, diff as index_diff, dump as index_dump, dump_minimizers,
+    info as index_info, intersect as index_intersect, load_minimizers, union as index_union,
+    IndexHeader, INDEX_FORMAT_VERSION,
+};
+
+#[cfg(not(target_arch = "wasm32"))]
+pub use minimizers::{decode_u128, decode_u64, DEFAULT_KMER_LENGTH, DEFAULT_WINDOW_SIZE};
+
+#[cfg(not(target_arch = "wasm32"))]
 use anyhow::Result;
+
 use std::collections::HashSet;
 use std::hash::BuildHasher;
+
+#[cfg(not(target_arch = "wasm32"))]
 use std::path::{Path, PathBuf};
 
 /// BuildHasher using rapidhash with fixed seed for fast init
@@ -105,7 +122,7 @@ impl MinimizerSet {
     }
 }
 
-/// Zero-cost (hopefully?) abstraction over u64 and u128 minimizer sets
+/// Zero-cost (hopefully?) abstraction over u64 and u128 minimizer vecs
 #[derive(Clone)]
 pub enum MinimizerVec {
     U64(Vec<u64>),
@@ -135,6 +152,7 @@ impl MinimizerVec {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 pub struct FilterConfig<'a> {
     /// Minimizer index file path
     pub minimizers_path: &'a Path,
@@ -191,6 +209,7 @@ pub struct FilterConfig<'a> {
     pub quiet: bool,
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 impl<'a> FilterConfig<'a> {
     pub fn new(minimizers_path: &'a Path) -> Self {
         Self {
@@ -301,6 +320,7 @@ impl<'a> FilterConfig<'a> {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 pub struct IndexConfig {
     /// Path to input fastx file
     pub input_path: PathBuf,
@@ -324,6 +344,7 @@ pub struct IndexConfig {
     pub entropy_threshold: f32,
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 impl IndexConfig {
     /// Create a new index configuration with the specified input path
     pub fn new(input_path: PathBuf) -> Self {

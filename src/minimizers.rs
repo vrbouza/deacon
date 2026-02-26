@@ -1,4 +1,4 @@
-use packed_seq::{SeqVec, unpack_base};
+use packed_seq::{unpack_base, SeqVec};
 
 use crate::filter::Buffers;
 
